@@ -2099,4 +2099,149 @@
         const statusVal = statusSelect.value;
         const activeCount = state.wips.filter((w) => w.status === 'active').length;
         const chosenTag = normalizeTagId(selectedWipColorTag);
-        const makePriority = statusVal ===
+        const makePriority = statusVal === 'active' && (Boolean(isPriorityInput.checked) || activeCount === 0);
+
+        if (makePriority) {
+          state.wips.forEach((w) => {
+            w.isPriority = false;
+          });
+        }
+
+        state.wips.push({
+          id: generateId('wip'),
+          title,
+          yarn,
+          status: statusVal,
+          isPriority: makePriority,
+          isDailyRoutine: statusVal === 'active' && Boolean(isDailyRoutineInput.checked),
+          needleStatus: needleSelect.value,
+          needleInfo: needleInfoInput.value.trim(),
+          colorTag: chosenTag,
+          preHibernationTag: chosenTag,
+          progressNote: noteInput.value.trim(),
+          updatedAt: formatDate(new Date()),
+        });
+
+        saveState();
+        titleInput.value = '';
+        yarnInput.value = '';
+        needleInfoInput.value = '';
+        isPriorityInput.checked = false;
+        isDailyRoutineInput.checked = false;
+        noteInput.value = '';
+        selectedWipColorTag = COLOR_TAGS[0].id;
+        addWipFormEl.classList.add('hidden');
+        renderAll();
+        showToast(`「${title}」を編みかけリストに登録しました！`, 'success');
+      });
+
+      document.getElementById('addReservationForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const titleInput = document.getElementById('projectNameInput');
+        const yarnInput = document.getElementById('yarnKitInput');
+        const sourceInput = document.getElementById('sourceSelect');
+        const notesInput = document.getElementById('notesInput');
+
+        const title = titleInput.value.trim();
+        const yarn = yarnInput.value.trim();
+        if (!title || !yarn) {
+          showToast('作品名・パターンと予定の糸・キットを入力してくださいね。', 'warn');
+          return;
+        }
+
+        const newItem = {
+          id: generateId('q'),
+          title,
+          yarn,
+          source: sourceInput.value,
+          colorTag: normalizeTagId(selectedQueueColorTag),
+          notes: notesInput.value.trim(),
+          addedAt: formatDate(new Date()),
+        };
+
+        state.queue.push(newItem);
+        saveState();
+        titleInput.value = '';
+        yarnInput.value = '';
+        notesInput.value = '';
+        selectedQueueColorTag = COLOR_TAGS[0].id;
+        renderAll();
+        showToast(`「${title}」を次編みたい queue に入れました！`, 'success');
+      });
+
+      document.getElementById('loadSampleBtn').addEventListener('click', () => {
+        openModal({
+          title: 'サンプルデータを復元しますか？',
+          bodyHtml: `
+            <p class="leading-relaxed">
+              現在のリストを、見本データ（amama socks / アドベント靴下 / MKAL / XOショール / White Mountains / 風工房さんボーヒュース / フェアアイル等）に置き換えます。
+            </p>
+          `,
+          actions: [
+            {
+              label: 'キャンセル',
+              className: 'px-4 py-2 rounded-xl bg-oat hover:bg-cocoa/15 text-espresso text-xs sm:text-sm font-semibold cursor-pointer',
+              onClick: (close) => close(),
+            },
+            {
+              label: 'サンプルを復元する',
+              className: 'px-4 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-bold cursor-pointer',
+              onClick: (close) => {
+                state = createSampleData();
+                saveState();
+                renderAll();
+                showToast('サンプルデータを復元しました！', 'success');
+                close();
+              },
+            },
+          ],
+        });
+      });
+
+      document.getElementById('openResetModalBtn').addEventListener('click', () => {
+        openModal({
+          title: '本当にすべてのデータをリセットしますか？',
+          bodyHtml: `
+            <p class="leading-relaxed">
+              編みかけ(WIP)、queue、完成・卒業ログをすべて空にして初期状態に戻します。この操作は元に戻せません。
+            </p>
+          `,
+          actions: [
+            {
+              label: 'キャンセル',
+              className: 'px-4 py-2 rounded-xl bg-oat hover:bg-cocoa/15 text-espresso text-xs sm:text-sm font-semibold cursor-pointer',
+              onClick: (close) => close(),
+            },
+            {
+              label: 'すべてリセットする',
+              className: 'px-4 py-2 rounded-xl bg-raspberry hover:bg-[#9E3B51] text-white text-xs sm:text-sm font-bold cursor-pointer',
+              onClick: (close) => {
+                state = {
+                  unlockedSlots: 0,
+                  wips: [],
+                  queue: [],
+                  completed: [],
+                };
+                saveState();
+                renderAll();
+                showToast('リストをリセットしました', 'info');
+                close();
+              },
+            },
+          ],
+        });
+      });
+
+      function renderAll() {
+        renderColorTagPickers();
+        renderStatusBar();
+        renderWipView();
+        renderQueueList();
+        renderCompletedList();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
