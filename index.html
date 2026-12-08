@@ -32,6 +32,10 @@
             sageLight: '#E8F0EB',
             espresso: '#3B2F2F',
             cocoa: '#6E5D5B',
+            nightBg: '#1E2738',
+            nightCard: '#253147',
+            nightBorder: '#3B4D6B',
+            nightSoft: '#A7B8D4',
           },
         },
       },
@@ -55,13 +59,30 @@
       box-shadow:
         0 8px 24px -8px rgba(59, 47, 47, 0.08),
         0 2px 6px -1px rgba(59, 47, 47, 0.04);
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.25s ease;
     }
 
     .knit-card:hover {
       box-shadow:
         0 12px 28px -8px rgba(59, 47, 47, 0.11),
         0 4px 10px -2px rgba(59, 47, 47, 0.05);
+    }
+
+    /* Quiet night hibernation card */
+    .hibernation-card {
+      background: linear-gradient(155deg, #212C40 0%, #192233 100%);
+      border: 1px solid rgba(148, 173, 212, 0.28);
+      color: #E6EEF8;
+      box-shadow:
+        0 10px 26px -10px rgba(10, 16, 28, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .hibernation-card:hover {
+      border-color: rgba(168, 194, 235, 0.45);
+      box-shadow:
+        0 14px 30px -10px rgba(10, 16, 28, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     @keyframes gentlePop {
@@ -77,19 +98,6 @@
 
     .animate-pop {
       animation: gentlePop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes celebratePulse {
-      0%, 100% {
-        transform: scale(1);
-      }
-      50% {
-        transform: scale(1.02);
-      }
-    }
-
-    .celebrate-anim {
-      animation: celebratePulse 0.6s ease-in-out 2;
     }
 
     /* Custom subtle scrollbar */
@@ -268,7 +276,7 @@
                 class="w-full px-3 py-2.5 rounded-xl bg-linen border border-cocoa/20 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40 cursor-pointer"
               >
                 <option value="active">現役（今進める・待機枠）</option>
-                <option value="hibernating">冬眠（保留・針外し対象）</option>
+                <option value="hibernating">冬眠（🌙❄️ 静かな夜・保留）</option>
               </select>
             </div>
 
@@ -298,10 +306,10 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="space-y-3">
             <div>
-              <label class="block text-xs font-semibold text-espresso mb-1">
-                カラータグ
+              <label class="block text-xs font-semibold text-espresso mb-1.5">
+                タグ
               </label>
               <div class="flex flex-wrap gap-2" id="wipColorTagPicker"></div>
             </div>
@@ -314,7 +322,7 @@
                 type="text"
                 id="wipNoteInput"
                 placeholder="例：ゴム編みまで完了。別糸に移してコード回収したい"
-                class="w-full px-3 py-2 rounded-xl bg-linen border border-cocoa/20 text-sm text-espresso placeholder:text-cocoa/50 focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+                class="w-full px-3.5 py-2 rounded-xl bg-linen border border-cocoa/20 text-sm text-espresso placeholder:text-cocoa/50 focus:outline-none focus:ring-2 focus:ring-terracotta/40"
               />
             </div>
           </div>
@@ -352,7 +360,7 @@
             data-wip-filter="hibernating"
             class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-oat text-cocoa hover:text-espresso transition cursor-pointer"
           >
-            冬眠（保留・針外し）
+            🌙❄️ 冬眠（静かな夜）
           </button>
           <button
             type="button"
@@ -382,10 +390,10 @@
       <section id="hibernatingWipSection" class="space-y-3 pt-2">
         <div class="flex items-center justify-between px-1">
           <h2 class="text-lg sm:text-xl font-bold text-espresso flex items-center gap-2">
-            <span class="inline-block w-2.5 h-2.5 rounded-full bg-plum"></span>
-            <span>冬眠（保留・針外し済み）</span>
+            <span>🌙❄️</span>
+            <span>冬眠（静かな夜・保留）</span>
           </h2>
-          <span id="hibernatingWipCountLabel" class="text-xs font-semibold text-plum bg-plum/12 px-3 py-1 rounded-full">
+          <span id="hibernatingWipCountLabel" class="text-xs font-semibold bg-[#212C40] text-[#DCE7F8] px-3 py-1 rounded-full">
             0作品
           </span>
         </div>
@@ -457,7 +465,7 @@
             <!-- Color Tag / Category -->
             <div>
               <label class="block text-xs font-semibold text-espresso mb-1.5">
-                カラータグ・カテゴリー
+                タグ
               </label>
               <div class="flex flex-wrap gap-2" id="colorTagPicker"></div>
             </div>
@@ -522,7 +530,7 @@
     </main>
   </div>
 
-  <!-- Modal: Graduate / Finish Note or Cast-On or Reset Confirmation -->
+  <!-- Modal: Graduate / Finish Note or Cast-On or Reset Confirmation or Wakeup Tag Select -->
   <div
     id="actionModal"
     class="fixed inset-0 z-40 hidden items-center justify-center bg-espresso/45 backdrop-blur-[2px] p-4"
@@ -555,30 +563,98 @@
     (function () {
       const STORAGE_KEY = 'tsugi_amitai_wip_queue_v2';
 
-      // Available color tags for cozy categorization
+      // New color tags (color-only buttons, no color names in labels)
       const COLOR_TAGS = [
-        { id: 'terracotta', label: 'テラコッタ・小物', dotClass: 'bg-terracotta', pillClass: 'bg-terracotta/12 text-terracottaDark border-terracotta/25' },
-        { id: 'raspberry', label: 'ベリー・差し色', dotClass: 'bg-raspberry', pillClass: 'bg-raspberry/12 text-raspberry border-raspberry/25' },
-        { id: 'plum', label: 'プラム・大物', dotClass: 'bg-plum', pillClass: 'bg-plum/12 text-plum border-plum/25' },
-        { id: 'sage', label: 'セージ・ナチュラル', dotClass: 'bg-sage', pillClass: 'bg-sage/12 text-sage border-sage/25' },
+        {
+          id: 'komono',
+          label: '小物',
+          dotClass: 'bg-[#D89BA6]',
+          pillClass: 'bg-[#F8ECEF] text-[#7D424E] border-[#E4BCC4]',
+          nightPillClass: 'bg-[#3D2E39] text-[#F3C6D0] border-[#6E4D60]',
+        },
+        {
+          id: 'shawl',
+          label: 'ショール',
+          dotClass: 'bg-[#7FB3D5]',
+          pillClass: 'bg-[#EBF4FA] text-[#2F5D7C] border-[#BDD9EC]',
+          nightPillClass: 'bg-[#253B52] text-[#B9DFF8] border-[#42698F]',
+        },
+        {
+          id: 'wear',
+          label: 'ウェア',
+          dotClass: 'bg-[#D4A024]',
+          pillClass: 'bg-[#FDF5E1] text-[#7A5908] border-[#EED89B]',
+          nightPillClass: 'bg-[#3F351E] text-[#F5D67B] border-[#735F2C]',
+        },
+        {
+          id: 'socks',
+          label: '靴下',
+          dotClass: 'bg-[#E37B3A]',
+          pillClass: 'bg-[#FDF0E7] text-[#8A3F12] border-[#F2C8AD]',
+          nightPillClass: 'bg-[#422B1E] text-[#F7B68A] border-[#784A30]',
+        },
+        {
+          id: 'fairisle',
+          label: 'フェアアイル',
+          dotClass: 'bg-[#B84A62]',
+          pillClass: 'bg-[#F9EAEE] text-[#7F283C] border-[#E5B8C3]',
+          nightPillClass: 'bg-[#3F2331] text-[#F3B0C1] border-[#753C56]',
+        },
+        {
+          id: 'lace',
+          label: 'レース',
+          dotClass: 'bg-[#73967E]',
+          pillClass: 'bg-[#ECF3EE] text-[#355640] border-[#C3D8C9]',
+          nightPillClass: 'bg-[#24382F] text-[#B8DEC5] border-[#3F6352]',
+        },
+        {
+          id: 'oomono',
+          label: '大物',
+          dotClass: 'bg-[#8E6BB0]',
+          pillClass: 'bg-[#F2ECF8] text-[#4E3469] border-[#D4C4E6]',
+          nightPillClass: 'bg-[#332747] text-[#D7C0F2] border-[#5B447D]',
+        },
       ];
 
-      // Pre-populated realistic sample dataset based on the user's conversation
+      // Hibernation special tag style (quiet night)
+      const HIBERNATION_TAG_STYLE = {
+        dotClass: 'bg-[#93B4E8]',
+        pillClass: 'bg-[#151D2C] text-[#C8DAF7] border-[#4B6694]',
+      };
+
+      // Backward compatibility for any previously saved tag IDs
+      const LEGACY_TAG_MAP = {
+        terracotta: 'komono',
+        raspberry: 'fairisle',
+        plum: 'oomono',
+        sage: 'lace',
+        hibernation: 'oomono',
+      };
+
+      function normalizeTagId(tagId) {
+        if (!tagId) return COLOR_TAGS[0].id;
+        if (COLOR_TAGS.some((t) => t.id === tagId)) return tagId;
+        if (LEGACY_TAG_MAP[tagId]) return LEGACY_TAG_MAP[tagId];
+        return COLOR_TAGS[0].id;
+      }
+
+      // Pre-populated realistic sample dataset
       function createSampleData() {
         return {
-          unlockedSlots: 0, // Increments when a WIP is completed or graduated/unwound
+          unlockedSlots: 0,
           wips: [
             {
               id: 'wip-amama-socks',
               title: 'amama socks',
               yarn: '手持ちソックヤーン',
-              status: 'active', // 'active' | 'hibernating'
+              status: 'active',
               isPriority: true,
-              roleLabel: '最優先ターゲット / 小物枠',
-              needleStatus: 'attached', // 'attached' | 'rescued'
+              roleLabel: '最優先ターゲット',
+              needleStatus: 'attached',
               needleInfo: '靴下用輪針（現役使用中）',
-              colorTag: 'terracotta',
-              progressNote: '一番ゴールに近い小物！まずはこれを完成させて最初の1アウト達成を目指す。',
+              colorTag: 'socks',
+              preHibernationTag: 'socks',
+              progressNote: '一番ゴールに近い一足！まずはこれを完成させて最初の1アウト達成を目指す。',
               updatedAt: formatDate(new Date()),
             },
             {
@@ -590,8 +666,9 @@
               roleLabel: '毎日ルーティン枠',
               needleStatus: 'attached',
               needleInfo: '靴下用輪針（毎日10〜15分）',
-              colorTag: 'raspberry',
-              progressNote: '点訳の宿題を少し進めたあとの毎日のお楽しみミッション。',
+              colorTag: 'socks',
+              preHibernationTag: 'socks',
+              progressNote: '毎日のお楽しみミッション。',
               updatedAt: formatDate(new Date()),
             },
             {
@@ -600,11 +677,12 @@
               yarn: 'Cascade Heritage & Isager Silk Mohair',
               status: 'active',
               isPriority: false,
-              roleLabel: '待機・大物枠',
+              roleLabel: '待機枠',
               needleStatus: 'attached',
               needleInfo: 'ランタンムーン 輪針・ロングコード',
-              colorTag: 'plum',
-              progressNote: 'amama socks が片付くまでは公認の待機組。週末にじっくり取り組む大物枠。',
+              colorTag: 'oomono',
+              preHibernationTag: 'oomono',
+              progressNote: '週末にじっくり取り組むプロジェクト。',
               updatedAt: formatDate(new Date()),
             },
             {
@@ -613,11 +691,12 @@
               yarn: 'ショール用お気に入り糸',
               status: 'active',
               isPriority: false,
-              roleLabel: '待機・大物枠',
+              roleLabel: '待機枠',
               needleStatus: 'attached',
               needleInfo: 'ランタンムーン 輪針・コード使用中',
-              colorTag: 'sage',
-              progressNote: '大物同時進行を防ぐため一時お休み中。順番が来たら再開！',
+              colorTag: 'shawl',
+              preHibernationTag: 'shawl',
+              progressNote: '同時進行を防ぐため一時お休み中。順番が来たら再開！',
               updatedAt: formatDate(new Date()),
             },
             {
@@ -626,10 +705,11 @@
               yarn: '放置中の凝った編み方の編みかけ',
               status: 'hibernating',
               isPriority: false,
-              roleLabel: '冬眠・針救出対象',
+              roleLabel: '針救出対象',
               needleStatus: 'attached',
               needleInfo: '⚠️ ランタンムーンのコードが刺さったまま！',
-              colorTag: 'plum',
+              colorTag: 'oomono',
+              preHibernationTag: 'oomono',
               progressNote: 'まずコードを外して別糸に移す（またはほどいて毛糸玉に戻す）最優先の救出ターゲット。',
               updatedAt: formatDate(new Date()),
             },
@@ -640,7 +720,7 @@
               title: 'White Mountains（広瀬みどり）',
               yarn: '紅円ヤーン 3カセ(900m) / Baby Suri Alpaca 51%・Pima Cotton 49%',
               source: '手持ち糸',
-              colorTag: 'raspberry',
+              colorTag: 'wear',
               notes: 'M1長袖・一重クルーネック。スワッチから！11〜13号で試して、先に両袖→身頃の順で900m使い切る。',
               addedAt: formatDate(new Date()),
             },
@@ -649,8 +729,8 @@
               title: '風工房さんのボーヒュース風セーター',
               yarn: '毛糸だま掲載・ておりや糸セット（eウール＆シルクモヘヤ等）',
               source: '書籍・雑誌',
-              colorTag: 'plum',
-              notes: 'とじはぎなし・2〜5号で編みやすいルート。0号×濃紺アンゴラの代わりに楽しくボーヒュースの夢を叶える！',
+              colorTag: 'wear',
+              notes: 'とじはぎなし・2〜5号で編みやすいルート。',
               addedAt: formatDate(new Date()),
             },
             {
@@ -658,7 +738,7 @@
               title: 'フェアアイル（カーディガン・ベスト・ショール）',
               yarn: '手持ち糸セット（自宅の毛糸屋さんストック）',
               source: '手持ち糸',
-              colorTag: 'sage',
+              colorTag: 'fairisle',
               notes: 'インスタや編み会で刺激を受けたフェアアイル熱を予約キープ。1アウト枠が空いたら順にお迎え！',
               addedAt: formatDate(new Date()),
             },
@@ -669,9 +749,9 @@
               title: 'ミクニッツ tsukinowa キット',
               yarn: '紺色アンゴラ混キット',
               source: '手持ちキット',
-              colorTag: 'plum',
-              type: 'graduated', // 'finished' | 'graduated'
-              finishNote: '手放した（卒業）：0号メリヤス＆紺アンゴラのとじはぎは今の気分に合わないと判断。風工房さんルートへ乗り換え！',
+              colorTag: 'wear',
+              type: 'graduated',
+              finishNote: '手放した（卒業）：今の気分に合う編み物に集中するため卒業！',
               completedAt: formatDate(new Date()),
             },
           ],
@@ -700,8 +780,43 @@
       let state = loadState();
       let selectedQueueColorTag = COLOR_TAGS[0].id;
       let selectedWipColorTag = COLOR_TAGS[0].id;
-      let activeTab = 'wip'; // 'wip' | 'queue' | 'completed'
-      let wipFilter = 'all'; // 'all' | 'active' | 'hibernating' | 'attached'
+      let activeTab = 'wip';
+      let wipFilter = 'all';
+
+      function normalizeState(parsed) {
+        const wips = Array.isArray(parsed.wips)
+          ? parsed.wips.map((w) => {
+              const normalized = normalizeTagId(w.colorTag);
+              const preTag = normalizeTagId(w.preHibernationTag || (w.colorTag !== 'hibernation' ? w.colorTag : normalized));
+              return {
+                ...w,
+                colorTag: normalized,
+                preHibernationTag: preTag,
+              };
+            })
+          : [];
+
+        const queue = Array.isArray(parsed.queue)
+          ? parsed.queue.map((q) => ({
+              ...q,
+              colorTag: normalizeTagId(q.colorTag),
+            }))
+          : [];
+
+        const completed = Array.isArray(parsed.completed)
+          ? parsed.completed.map((c) => ({
+              ...c,
+              colorTag: normalizeTagId(c.colorTag),
+            }))
+          : [];
+
+        return {
+          unlockedSlots: typeof parsed.unlockedSlots === 'number' ? parsed.unlockedSlots : 0,
+          wips,
+          queue,
+          completed,
+        };
+      }
 
       function loadState() {
         try {
@@ -712,12 +827,7 @@
             return initial;
           }
           const parsed = JSON.parse(raw);
-          return {
-            unlockedSlots: typeof parsed.unlockedSlots === 'number' ? parsed.unlockedSlots : 0,
-            wips: Array.isArray(parsed.wips) ? parsed.wips : [],
-            queue: Array.isArray(parsed.queue) ? parsed.queue : [],
-            completed: Array.isArray(parsed.completed) ? parsed.completed : [],
-          };
+          return normalizeState(parsed);
         } catch (err) {
           console.error('Failed to load state from localStorage:', err);
           return createSampleData();
@@ -792,10 +902,26 @@
       });
 
       function getColorTagMeta(tagId) {
-        return COLOR_TAGS.find((t) => t.id === tagId) || COLOR_TAGS[0];
+        const normalized = normalizeTagId(tagId);
+        return COLOR_TAGS.find((t) => t.id === normalized) || COLOR_TAGS[0];
       }
 
-      // Render Color Tag Pickers for both forms
+      // Build tag selector buttons for modals or inline editing
+      function buildTagSelectHtml(selectId, currentTagId) {
+        const normalized = normalizeTagId(currentTagId);
+        return `
+          <select
+            id="${selectId}"
+            class="w-full px-3 py-2 rounded-xl bg-linen border border-cocoa/20 text-xs sm:text-sm font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40 cursor-pointer"
+          >
+            ${COLOR_TAGS.map(
+              (t) => `<option value="${t.id}" ${t.id === normalized ? 'selected' : ''}>${escapeHtml(t.label)}</option>`
+            ).join('')}
+          </select>
+        `;
+      }
+
+      // Render Color Tag Pickers (color-dot + tag label only; no color names)
       function renderColorTagPickers() {
         const renderPicker = (containerId, currentTag, onSelect) => {
           const picker = document.getElementById(containerId);
@@ -808,11 +934,11 @@
                 data-color-tag="${tag.id}"
                 class="px-2.5 py-1.5 rounded-xl text-xs font-medium border transition flex items-center gap-1.5 cursor-pointer ${
                   isSelected
-                    ? `${tag.pillClass} ring-2 ring-terracotta/30 font-semibold`
+                    ? `${tag.pillClass} ring-2 ring-espresso/20 font-bold`
                     : 'bg-linen text-cocoa border-cocoa/15 hover:bg-oat'
                 }"
               >
-                <span class="w-2.5 h-2.5 rounded-full ${tag.dotClass}"></span>
+                <span class="w-3 h-3 rounded-full ${tag.dotClass} border border-black/10 shrink-0"></span>
                 <span>${escapeHtml(tag.label)}</span>
               </button>
             `;
@@ -842,8 +968,6 @@
         const queuedCount = state.queue.length;
         const completedCount = state.completed.length;
         const priorityWip = activeWips.find((w) => w.isPriority) || activeWips[0] || null;
-
-        const isUnlocked = state.unlockedSlots > 0 || activeWips.length === 0;
 
         let bannerHtml = '';
         if (state.unlockedSlots > 0) {
@@ -896,11 +1020,11 @@
               </div>
             </div>
 
-            <div class="rounded-2xl bg-linen p-3 sm:p-3.5 border border-cocoa/10">
-              <div class="text-[11px] sm:text-xs text-cocoa font-medium">冬眠（針救出待ち/済）</div>
+            <div class="rounded-2xl bg-[#EEF2F8] p-3 sm:p-3.5 border border-[#C7D4E8]">
+              <div class="text-[11px] sm:text-xs text-[#384C6B] font-medium">🌙❄️ 冬眠</div>
               <div class="mt-1 flex items-baseline gap-1">
-                <span class="text-xl sm:text-2xl font-bold text-plum">${hibernatingWips.length}</span>
-                <span class="text-xs text-cocoa">作品</span>
+                <span class="text-xl sm:text-2xl font-bold text-[#253652]">${hibernatingWips.length}</span>
+                <span class="text-xs text-[#384C6B]">作品</span>
               </div>
             </div>
 
@@ -929,7 +1053,6 @@
           jumpBtn.addEventListener('click', () => setActiveTab('queue'));
         }
 
-        // Update Tab Badges
         document.getElementById('wipBadgeCount').textContent = String(state.wips.length);
         document.getElementById('queueBadgeCount').textContent = String(queuedCount);
         document.getElementById('completedBadgeCount').textContent = String(completedCount);
@@ -968,7 +1091,6 @@
           </p>
         `;
 
-        // Filter bar styling
         document.querySelectorAll('[data-wip-filter]').forEach((btn) => {
           const val = btn.getAttribute('data-wip-filter');
           if (val === wipFilter) {
@@ -981,7 +1103,6 @@
         let activeList = state.wips.filter((w) => w.status === 'active');
         let hibernatingList = state.wips.filter((w) => w.status === 'hibernating');
 
-        // Sort active WIPs so priority item is always at the top
         activeList.sort((a, b) => (b.isPriority ? 1 : 0) - (a.isPriority ? 1 : 0));
 
         if (wipFilter === 'attached') {
@@ -1020,21 +1141,46 @@
 
         container.innerHTML = items
           .map((wip) => {
+            const isHibernating = wip.status === 'hibernating';
             const tag = getColorTagMeta(wip.colorTag);
-            const isPriority = wip.status === 'active' && wip.isPriority;
+            const isPriority = !isHibernating && wip.isPriority;
             const isRescued = wip.needleStatus === 'rescued';
 
+            const cardClass = isHibernating
+              ? 'hibernation-card rounded-2xl p-4 sm:p-5 space-y-3.5 animate-pop'
+              : `knit-card rounded-2xl p-4 sm:p-5 space-y-3.5 animate-pop ${
+                  isPriority ? 'ring-2 ring-terracotta bg-[#FFFBF5]' : ''
+                }`;
+
+            const tagBadgeHtml = isHibernating
+              ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${HIBERNATION_TAG_STYLE.pillClass}">
+                   <span class="w-2.5 h-2.5 rounded-full ${HIBERNATION_TAG_STYLE.dotClass}"></span>
+                   <span>🌙❄️ 冬眠</span>
+                 </span>`
+              : `<button
+                   type="button"
+                   data-edit-wip-tag="${wip.id}"
+                   title="タップしてタグを変更"
+                   class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition hover:brightness-95 cursor-pointer ${tag.pillClass}"
+                 >
+                   <span class="w-2.5 h-2.5 rounded-full ${tag.dotClass} border border-black/10"></span>
+                   <span>${escapeHtml(tag.label)}</span>
+                   <span class="text-[10px] opacity-70">✎</span>
+                 </button>`;
+
             return `
-              <article class="knit-card rounded-2xl p-4 sm:p-5 space-y-3.5 animate-pop ${
-                isPriority
-                  ? 'ring-2 ring-terracotta bg-[#FFFBF5]'
-                  : wip.status === 'hibernating'
-                    ? 'opacity-95'
-                    : ''
-              }">
+              <article class="${cardClass}">
                 <!-- Top Badges & Needle Rescue Toggle -->
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-1.5">
+                    ${
+                      isHibernating
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#2F4161] text-[#E6EFFA] border border-[#5471A3]">
+                            <span>🌙❄️</span>
+                            <span>静かな夜</span>
+                           </span>`
+                        : ''
+                    }
                     ${
                       isPriority
                         ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-terracotta text-white shadow-xs">
@@ -1045,15 +1191,16 @@
                     }
                     ${
                       wip.roleLabel
-                        ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-oat text-espresso">
+                        ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                            isHibernating
+                              ? 'bg-[#2B3B57] text-[#C4D5F0]'
+                              : 'bg-oat text-espresso'
+                          }">
                             ${escapeHtml(wip.roleLabel)}
                            </span>`
                         : ''
                     }
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${tag.pillClass}">
-                      <span class="w-2 h-2 rounded-full ${tag.dotClass}"></span>
-                      <span>${escapeHtml(tag.label)}</span>
-                    </span>
+                    ${tagBadgeHtml}
                   </div>
 
                   <!-- Toggleable Needle Rescue Status Badge -->
@@ -1064,7 +1211,9 @@
                     class="px-3 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${
                       isRescued
                         ? 'bg-sageLight text-sage border-sage/35 hover:bg-sage/20'
-                        : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
+                        : isHibernating
+                          ? 'bg-[#3A2E25] text-[#F9D29D] border-[#8A693E] hover:bg-[#4A3A2E]'
+                          : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
                     }"
                   >
                     <span>${isRescued ? '✅ 針・コード救出済み' : '⚠️ 針が刺さったまま（救出対象）'}</span>
@@ -1073,14 +1222,27 @@
 
                 <!-- Title, Yarn & Needle Details -->
                 <div class="space-y-1">
-                  <h3 class="text-base sm:text-lg font-bold text-espresso">${escapeHtml(wip.title)}</h3>
-                  <p class="text-xs sm:text-sm font-medium text-cocoa">🧵 ${escapeHtml(wip.yarn)}</p>
+                  <h3 class="text-base sm:text-lg font-bold flex items-center gap-2 ${
+                    isHibernating ? 'text-[#F2F7FF]' : 'text-espresso'
+                  }">
+                    ${isHibernating ? '<span class="text-base">🌙</span>' : ''}
+                    <span>${escapeHtml(wip.title)}</span>
+                  </h3>
+                  <p class="text-xs sm:text-sm font-medium ${
+                    isHibernating ? 'text-[#B9CAE6]' : 'text-cocoa'
+                  }">🧵 ${escapeHtml(wip.yarn)}</p>
                 </div>
 
                 <!-- Editable Needle Info & Progress Memo -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-linen/90 rounded-xl p-3 border border-cocoa/10">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-xl p-3 border ${
+                  isHibernating
+                    ? 'bg-[#172031]/90 border-[#3A4E70]'
+                    : 'bg-linen/90 border-cocoa/10'
+                }">
                   <div>
-                    <label class="block text-[11px] font-semibold text-cocoa mb-1">
+                    <label class="block text-[11px] font-semibold mb-1 ${
+                      isHibernating ? 'text-[#A7B8D4]' : 'text-cocoa'
+                    }">
                       針・コード情報（ランタンムーン等）
                     </label>
                     <input
@@ -1088,11 +1250,17 @@
                       data-wip-needle-input="${wip.id}"
                       value="${escapeHtml(wip.needleInfo || '')}"
                       placeholder="例：ランタンムーン 4.0mm / 80cmコード"
-                      class="w-full px-2.5 py-1.5 rounded-lg bg-cream border border-cocoa/15 text-xs text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/30"
+                      class="w-full px-2.5 py-1.5 rounded-lg border text-xs focus:outline-none focus:ring-2 ${
+                        isHibernating
+                          ? 'bg-[#222F47] border-[#435A80] text-[#EEF4FF] placeholder:text-[#7E94B8] focus:ring-[#7BA1DC]/40'
+                          : 'bg-cream border-cocoa/15 text-espresso focus:ring-terracotta/30'
+                      }"
                     />
                   </div>
                   <div>
-                    <label class="block text-[11px] font-semibold text-cocoa mb-1">
+                    <label class="block text-[11px] font-semibold mb-1 ${
+                      isHibernating ? 'text-[#A7B8D4]' : 'text-cocoa'
+                    }">
                       進み具合・メモ
                     </label>
                     <input
@@ -1100,7 +1268,11 @@
                       data-wip-note-input="${wip.id}"
                       value="${escapeHtml(wip.progressNote || '')}"
                       placeholder="どこまで編んだか・次のステップ"
-                      class="w-full px-2.5 py-1.5 rounded-lg bg-cream border border-cocoa/15 text-xs text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/30"
+                      class="w-full px-2.5 py-1.5 rounded-lg border text-xs focus:outline-none focus:ring-2 ${
+                        isHibernating
+                          ? 'bg-[#222F47] border-[#435A80] text-[#EEF4FF] placeholder:text-[#7E94B8] focus:ring-[#7BA1DC]/40'
+                          : 'bg-cream border-cocoa/15 text-espresso focus:ring-terracotta/30'
+                      }"
                     />
                   </div>
                 </div>
@@ -1109,7 +1281,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div class="flex flex-wrap items-center gap-1.5">
                     ${
-                      wip.status === 'active' && !isPriority
+                      !isHibernating && !isPriority
                         ? `<button
                             type="button"
                             data-set-priority="${wip.id}"
@@ -1123,9 +1295,13 @@
                     <button
                       type="button"
                       data-toggle-hibernate="${wip.id}"
-                      class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-oat hover:bg-[#E5D5C3] text-espresso border border-cocoa/15 transition cursor-pointer"
+                      class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                        isHibernating
+                          ? 'bg-[#34496E] hover:bg-[#415A87] text-[#F1F6FF] border-[#5B79AD]'
+                          : 'bg-oat hover:bg-[#E5D5C3] text-espresso border-cocoa/15'
+                      }"
                     >
-                      ${wip.status === 'active' ? '💤 冬眠へ移動' : '☀️ 現役へ戻す'}
+                      ${!isHibernating ? '🌙❄️ 冬眠へ移動' : '☀️ 現役へ戻す'}
                     </button>
                   </div>
 
@@ -1133,7 +1309,11 @@
                     <button
                       type="button"
                       data-graduate-wip="${wip.id}"
-                      class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-plum/10 hover:bg-plum/20 text-plum border border-plum/25 transition cursor-pointer"
+                      class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                        isHibernating
+                          ? 'bg-[#2D364D] hover:bg-[#384461] text-[#D7C4F0] border-[#594E78]'
+                          : 'bg-plum/10 hover:bg-plum/20 text-plum border-plum/25'
+                      }"
                     >
                       🧶 ほどく・卒業(1アウト)
                     </button>
@@ -1175,6 +1355,43 @@
           });
         });
 
+        // Edit WIP tag from card
+        container.querySelectorAll('[data-edit-wip-tag]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-edit-wip-tag');
+            const target = state.wips.find((w) => w.id === id);
+            if (!target) return;
+
+            openModal({
+              title: `🏷️ 「${target.title}」のタグを変更`,
+              bodyHtml: `
+                <p class="leading-relaxed">後からいつでもタグを切り替えられます。</p>
+                ${buildTagSelectHtml('modalEditWipTagSelect', target.colorTag)}
+              `,
+              actions: [
+                {
+                  label: 'キャンセル',
+                  className: 'px-4 py-2 rounded-xl bg-oat hover:bg-cocoa/15 text-cocoa text-xs sm:text-sm font-semibold cursor-pointer',
+                  onClick: (close) => close(),
+                },
+                {
+                  label: 'タグを保存',
+                  className: 'px-5 py-2 rounded-xl bg-espresso hover:bg-espresso/90 text-cream text-xs sm:text-sm font-bold cursor-pointer',
+                  onClick: (close) => {
+                    const nextTag = normalizeTagId(document.getElementById('modalEditWipTagSelect')?.value);
+                    target.colorTag = nextTag;
+                    target.preHibernationTag = nextTag;
+                    saveState();
+                    renderWipView();
+                    showToast(`「${target.title}」のタグを「${getColorTagMeta(nextTag).label}」に変更しました`, 'info');
+                    close();
+                  },
+                },
+              ],
+            });
+          });
+        });
+
         // Toggle Needle Rescue Status
         container.querySelectorAll('[data-toggle-needle]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1208,7 +1425,7 @@
           });
         });
 
-        // Toggle Active <-> Hibernating
+        // Toggle Active <-> Hibernating (with tag selection when waking up)
         container.querySelectorAll('[data-toggle-hibernate]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const id = btn.getAttribute('data-toggle-hibernate');
@@ -1216,21 +1433,53 @@
             if (!target) return;
 
             if (target.status === 'active') {
+              target.preHibernationTag = normalizeTagId(target.colorTag);
               target.status = 'hibernating';
               target.isPriority = false;
-              // Ensure another active item becomes priority if none left
               const remainingActive = state.wips.filter((w) => w.status === 'active');
               if (remainingActive.length > 0 && !remainingActive.some((w) => w.isPriority)) {
                 remainingActive[0].isPriority = true;
               }
               saveState();
               renderAll();
-              showToast(`「${target.title}」を冬眠へ移動しました。針やコードを外して回収しましょう！`, 'info');
+              showToast(`🌙❄️ 「${target.title}」を静かな夜の冬眠へ移動しました`, 'info');
             } else {
-              target.status = 'active';
-              saveState();
-              renderAll();
-              showToast(`「${target.title}」を現役（今進める枠）に戻しました！`, 'info');
+              const defaultTag = normalizeTagId(target.preHibernationTag || target.colorTag);
+              openModal({
+                title: `☀️ 「${target.title}」を現役へ戻す`,
+                bodyHtml: `
+                  <p class="leading-relaxed">
+                    現役（今進める・待機枠）に戻すときのタグを選んでください。
+                  </p>
+                  <div>
+                    <label for="wakeupTagSelect" class="block text-xs font-semibold text-espresso mb-1.5">
+                      適用するタグ
+                    </label>
+                    ${buildTagSelectHtml('wakeupTagSelect', defaultTag)}
+                  </div>
+                `,
+                actions: [
+                  {
+                    label: 'キャンセル',
+                    className: 'px-4 py-2 rounded-xl bg-oat hover:bg-cocoa/15 text-cocoa text-xs sm:text-sm font-semibold cursor-pointer',
+                    onClick: (close) => close(),
+                  },
+                  {
+                    label: 'このタグで現役に戻す',
+                    className: 'px-5 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-bold cursor-pointer',
+                    onClick: (close) => {
+                      const chosenTag = normalizeTagId(document.getElementById('wakeupTagSelect')?.value || defaultTag);
+                      target.status = 'active';
+                      target.colorTag = chosenTag;
+                      target.preHibernationTag = chosenTag;
+                      saveState();
+                      renderAll();
+                      showToast(`「${target.title}」を「${getColorTagMeta(chosenTag).label}」タグで現役に戻しました！`, 'success');
+                      close();
+                    },
+                  },
+                ],
+              });
             }
           });
         });
@@ -1294,7 +1543,7 @@
                   今の気分に合わない作品をほどいて毛糸玉に戻したり、手放したりするのも立派な<strong>1アウト達成</strong>です！針とコードも解放されます。
                 </p>
                 <div class="space-y-1.5">
-                  <label for="wipGraduateReason" class="block text-xs font-semibold text-espresso">
+                  <label for="wipGraduatePreset" class="block text-xs font-semibold text-espresso">
                     卒業スタイル・メモ
                   </label>
                   <select
@@ -1339,22 +1588,22 @@
       function removeWipAndRecordLog(wipItem, logType, noteText) {
         state.wips = state.wips.filter((w) => w.id !== wipItem.id);
 
-        // Promote next active WIP to priority if needed
         const activeOnes = state.wips.filter((w) => w.status === 'active');
         if (activeOnes.length > 0 && !activeOnes.some((w) => w.isPriority)) {
           activeOnes[0].isPriority = true;
         }
 
-        // Unlock a 1-in-1-out slot!
         state.unlockedSlots += 1;
+
+        const effectiveTag = normalizeTagId(wipItem.preHibernationTag || wipItem.colorTag);
 
         state.completed.unshift({
           id: generateId('comp'),
           title: wipItem.title,
           yarn: wipItem.yarn,
           source: wipItem.roleLabel || '編みかけ(WIP)',
-          colorTag: wipItem.colorTag,
-          type: logType, // 'finished' | 'graduated'
+          colorTag: effectiveTag,
+          type: logType,
           finishNote: noteText,
           completedAt: formatDate(new Date()),
         });
@@ -1415,10 +1664,16 @@
                              </span>`
                           : ''
                       }
-                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${tag.pillClass}">
-                        <span class="w-2 h-2 rounded-full ${tag.dotClass}"></span>
+                      <button
+                        type="button"
+                        data-edit-queue-tag="${item.id}"
+                        title="タップしてタグを変更"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition hover:brightness-95 cursor-pointer ${tag.pillClass}"
+                      >
+                        <span class="w-2.5 h-2.5 rounded-full ${tag.dotClass} border border-black/10"></span>
                         <span>${escapeHtml(tag.label)}</span>
-                      </span>
+                        <span class="text-[10px] opacity-70">✎</span>
+                      </button>
                       <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-oat/80 text-cocoa">
                         ${escapeHtml(item.source || 'その他')}
                       </span>
@@ -1498,7 +1753,41 @@
           })
           .join('');
 
-        // Bind move up / move down / delete / cast on
+        container.querySelectorAll('[data-edit-queue-tag]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-edit-queue-tag');
+            const target = state.queue.find((q) => q.id === id);
+            if (!target) return;
+
+            openModal({
+              title: `🏷️ 「${target.title}」のタグを変更`,
+              bodyHtml: `
+                <p class="leading-relaxed">後からいつでもタグを切り替えられます。</p>
+                ${buildTagSelectHtml('modalEditQueueTagSelect', target.colorTag)}
+              `,
+              actions: [
+                {
+                  label: 'キャンセル',
+                  className: 'px-4 py-2 rounded-xl bg-oat hover:bg-cocoa/15 text-cocoa text-xs sm:text-sm font-semibold cursor-pointer',
+                  onClick: (close) => close(),
+                },
+                {
+                  label: 'タグを保存',
+                  className: 'px-5 py-2 rounded-xl bg-espresso hover:bg-espresso/90 text-cream text-xs sm:text-sm font-bold cursor-pointer',
+                  onClick: (close) => {
+                    const nextTag = normalizeTagId(document.getElementById('modalEditQueueTagSelect')?.value);
+                    target.colorTag = nextTag;
+                    saveState();
+                    renderQueueList();
+                    showToast(`「${target.title}」のタグを「${getColorTagMeta(nextTag).label}」に変更しました`, 'info');
+                    close();
+                  },
+                },
+              ],
+            });
+          });
+        });
+
         container.querySelectorAll('[data-move-up]').forEach((btn) => {
           btn.addEventListener('click', () => moveQueueItem(btn.getAttribute('data-move-up'), -1));
         });
@@ -1520,6 +1809,7 @@
 
         const activeWips = state.wips.filter((w) => w.status === 'active');
         const canCastOnFreely = state.unlockedSlots > 0 || activeWips.length === 0;
+        const normalizedTag = normalizeTagId(target.colorTag);
 
         if (canCastOnFreely) {
           openModal({
@@ -1531,6 +1821,12 @@
               <div class="rounded-xl bg-linen p-3 border border-cocoa/10 text-xs space-y-1">
                 <div><strong>使用糸：</strong>${escapeHtml(target.yarn)}</div>
                 ${target.notes ? `<div><strong>メモ：</strong>${escapeHtml(target.notes)}</div>` : ''}
+              </div>
+              <div>
+                <label for="castOnTagSelect" class="block text-xs font-semibold text-espresso mb-1">
+                  タグ（必要なら変更可能）
+                </label>
+                ${buildTagSelectHtml('castOnTagSelect', normalizedTag)}
               </div>
               <label class="flex items-center gap-2 text-xs font-semibold text-espresso pt-1 cursor-pointer">
                 <input type="checkbox" id="castOnMakePriority" checked class="rounded accent-terracotta" />
@@ -1548,7 +1844,8 @@
                 className: 'px-5 py-2 rounded-xl bg-sage hover:bg-[#4E6B58] text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer',
                 onClick: (close) => {
                   const makePriority = document.getElementById('castOnMakePriority')?.checked ?? true;
-                  executeCastOn(target.id, true, makePriority);
+                  const chosenTag = normalizeTagId(document.getElementById('castOnTagSelect')?.value || normalizedTag);
+                  executeCastOn(target.id, true, makePriority, chosenTag);
                   close();
                 },
               },
@@ -1570,6 +1867,12 @@
               <p class="text-xs text-cocoa leading-relaxed">
                 それでも今すぐスワッチや編み始めを行いたい場合は、「例外で開始」することもできます。
               </p>
+              <div>
+                <label for="castOnExceptionTagSelect" class="block text-xs font-semibold text-espresso mb-1">
+                  タグ（必要なら変更可能）
+                </label>
+                ${buildTagSelectHtml('castOnExceptionTagSelect', normalizedTag)}
+              </div>
               <label class="flex items-center gap-2 text-xs font-semibold text-espresso pt-1 cursor-pointer">
                 <input type="checkbox" id="castOnExceptionPriority" class="rounded accent-terracotta" />
                 <span>例外開始した作品を「最優先ターゲット」にする</span>
@@ -1586,7 +1889,8 @@
                 className: 'px-4 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-bold cursor-pointer',
                 onClick: (close) => {
                   const makePriority = document.getElementById('castOnExceptionPriority')?.checked ?? false;
-                  executeCastOn(target.id, false, makePriority);
+                  const chosenTag = normalizeTagId(document.getElementById('castOnExceptionTagSelect')?.value || normalizedTag);
+                  executeCastOn(target.id, false, makePriority, chosenTag);
                   close();
                 },
               },
@@ -1595,7 +1899,7 @@
         }
       }
 
-      function executeCastOn(queueId, consumeUnlockedSlot, makePriority) {
+      function executeCastOn(queueId, consumeUnlockedSlot, makePriority, chosenTag) {
         const idx = state.queue.findIndex((q) => q.id === queueId);
         if (idx === -1) return;
 
@@ -1611,6 +1915,8 @@
           });
         }
 
+        const finalTag = normalizeTagId(chosenTag || item.colorTag);
+
         state.wips.unshift({
           id: generateId('wip'),
           title: item.title,
@@ -1620,7 +1926,8 @@
           roleLabel: '新規キャストオン',
           needleStatus: 'attached',
           needleInfo: '',
-          colorTag: item.colorTag || 'terracotta',
+          colorTag: finalTag,
+          preHibernationTag: finalTag,
           progressNote: item.notes || 'キャストオン！スワッチ＆編み始め',
           updatedAt: formatDate(new Date()),
         });
@@ -1673,7 +1980,7 @@
                   title: removed.title,
                   yarn: removed.yarn,
                   source: removed.source,
-                  colorTag: removed.colorTag,
+                  colorTag: normalizeTagId(removed.colorTag),
                   type: 'graduated',
                   finishNote: '手放してスッキリ卒業！今の自分に合う編み物に集中します。',
                   completedAt: formatDate(new Date()),
@@ -1730,10 +2037,16 @@
                     }">
                       ${isGraduated ? '🧶 ほどいた・卒業（1アウト）' : '✨ 完成（1アウト達成）'}
                     </span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${tag.pillClass}">
-                      <span class="w-2 h-2 rounded-full ${tag.dotClass}"></span>
+                    <button
+                      type="button"
+                      data-edit-completed-tag="${item.id}"
+                      title="タップしてタグを変更"
+                      class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition hover:brightness-95 cursor-pointer ${tag.pillClass}"
+                    >
+                      <span class="w-2.5 h-2.5 rounded-full ${tag.dotClass} border border-black/10"></span>
                       <span>${escapeHtml(tag.label)}</span>
-                    </span>
+                      <span class="text-[10px] opacity-70">✎</span>
+                    </button>
                     <span class="text-xs text-cocoa/80">${escapeHtml(item.completedAt || '')}</span>
                   </div>
 
@@ -1760,6 +2073,41 @@
             `;
           })
           .join('');
+
+        container.querySelectorAll('[data-edit-completed-tag]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-edit-completed-tag');
+            const target = state.completed.find((c) => c.id === id);
+            if (!target) return;
+
+            openModal({
+              title: `🏷️ 「${target.title}」のタグを変更`,
+              bodyHtml: `
+                <p class="leading-relaxed">後からいつでもタグを切り替えられます。</p>
+                ${buildTagSelectHtml('modalEditCompletedTagSelect', target.colorTag)}
+              `,
+              actions: [
+                {
+                  label: 'キャンセル',
+                  className: 'px-4 py-2 rounded-xl bg-oat hover:bg-cocoa/15 text-cocoa text-xs sm:text-sm font-semibold cursor-pointer',
+                  onClick: (close) => close(),
+                },
+                {
+                  label: 'タグを保存',
+                  className: 'px-5 py-2 rounded-xl bg-espresso hover:bg-espresso/90 text-cream text-xs sm:text-sm font-bold cursor-pointer',
+                  onClick: (close) => {
+                    const nextTag = normalizeTagId(document.getElementById('modalEditCompletedTagSelect')?.value);
+                    target.colorTag = nextTag;
+                    saveState();
+                    renderCompletedList();
+                    showToast(`「${target.title}」のタグを「${getColorTagMeta(nextTag).label}」に変更しました`, 'info');
+                    close();
+                  },
+                },
+              ],
+            });
+          });
+        });
 
         container.querySelectorAll('[data-remove-completed]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1841,6 +2189,7 @@
 
         const statusVal = statusSelect.value;
         const activeCount = state.wips.filter((w) => w.status === 'active').length;
+        const chosenTag = normalizeTagId(selectedWipColorTag);
 
         state.wips.push({
           id: generateId('wip'),
@@ -1851,7 +2200,8 @@
           roleLabel: statusVal === 'active' ? '棚卸し追加・現役' : '棚卸し追加・冬眠',
           needleStatus: needleSelect.value,
           needleInfo: needleInfoInput.value.trim(),
-          colorTag: selectedWipColorTag,
+          colorTag: chosenTag,
+          preHibernationTag: chosenTag,
           progressNote: noteInput.value.trim(),
           updatedAt: formatDate(new Date()),
         });
@@ -1891,7 +2241,7 @@
           title,
           yarn,
           source: sourceInput.value,
-          colorTag: selectedQueueColorTag,
+          colorTag: normalizeTagId(selectedQueueColorTag),
           notes: notesInput.value.trim(),
           addedAt: formatDate(new Date()),
         };
@@ -1986,4 +2336,3 @@
   </script>
 </body>
 </html>
-
